@@ -1,4 +1,4 @@
-package com.example.assignment1.ui.screens.createpoll
+package com.example.assignment1.presentation.ui.screens.createpoll
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.assignment1.viewmodel.PollViewModel
+import com.example.assignment1.presentation.viewmodel.PollViewModel
 
 @Composable
 fun CreatePollScreen(
@@ -99,7 +99,7 @@ fun CreatePollScreen(
                 viewModel.addPoll()
                 onPollCreated()
             },
-            enabled = viewModel.isCreatePollValid(),
+            enabled = uiState.isCreatePollValid,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Save Poll")

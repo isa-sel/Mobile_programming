@@ -1,4 +1,4 @@
-package com.example.assignment1.ui.screens.details.components
+package com.example.assignment1.presentation.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,10 +20,11 @@ import com.example.assignment1.model.PollOption
 @Composable
 fun VoteOptionCard(
     option: PollOption,
-    onVote: () -> Unit
+    onVote: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(

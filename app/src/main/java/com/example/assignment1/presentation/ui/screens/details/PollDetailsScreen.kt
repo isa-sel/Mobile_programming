@@ -1,4 +1,4 @@
-package com.example.assignment1.ui.screens.details
+package com.example.assignment1.presentation.ui.screens.details
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -6,9 +6,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -16,8 +19,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.assignment1.ui.screens.details.components.VoteOptionCard
-import com.example.assignment1.viewmodel.PollViewModel
+import com.example.assignment1.presentation.ui.components.VoteOptionCard
+import com.example.assignment1.presentation.viewmodel.PollViewModel
 
 @Composable
 fun PollDetailsScreen(
@@ -35,7 +38,7 @@ fun PollDetailsScreen(
     ) {
         if (poll == null) {
             Text(
-                text = "No poll selected.",
+                text = "Poll not found.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -55,13 +58,20 @@ fun PollDetailsScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            SuggestionChip(
+                onClick = {},
+                label = { Text(poll.category) }
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = "Total votes: ${poll.options.sumOf { it.votes }}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = "Choose an option:",
@@ -71,15 +81,21 @@ fun PollDetailsScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            poll.options.forEach { option ->
-                VoteOptionCard(
-                    option = option,
-                    onVote = { viewModel.vote(poll.id, option.id) }
-                )
-                Spacer(modifier = Modifier.height(10.dp))
+            // LazyColumn for vote options
+            LazyColumn(
+                modifier = Modifier.weight(1f)
+            ) {
+                items(
+                    items = poll.options,
+                    key = { it.id }
+                ) { option ->
+                    VoteOptionCard(
+                        option = option,
+                        onVote = { viewModel.vote(poll.id, option.id) }
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
             }
-
-            Spacer(modifier = Modifier.weight(1f))
 
             Button(
                 onClick = onViewResults,
