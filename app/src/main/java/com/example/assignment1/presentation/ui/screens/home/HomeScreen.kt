@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,6 +15,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.assignment1.presentation.ui.components.PollCard
 import com.example.assignment1.presentation.ui.components.StatCard
+import com.example.assignment1.presentation.view_model.auth.LogoutViewModel
 import com.example.assignment1.presentation.view_model.home.HomeUiState
 import com.example.assignment1.presentation.view_model.home.HomeViewModel
 
@@ -22,14 +24,24 @@ fun HomeScreen(
     onNavigateToPollList: () -> Unit,
     onNavigateToCreatePoll: () -> Unit,
     onNavigateToPollDetails: (Int) -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
+    onNavigateToRemotePosts: () -> Unit,
+    onNavigateToFirestorePolls: () -> Unit,
+    onLogout: () -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+    logoutViewModel: LogoutViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     HomeScreenContent(
         uiState = uiState,
         onNavigateToPollList = onNavigateToPollList,
         onNavigateToCreatePoll = onNavigateToCreatePoll,
-        onNavigateToPollDetails = onNavigateToPollDetails
+        onNavigateToPollDetails = onNavigateToPollDetails,
+        onNavigateToRemotePosts = onNavigateToRemotePosts,
+        onNavigateToFirestorePolls = onNavigateToFirestorePolls,
+        onLogout = {
+            logoutViewModel.logout()
+            onLogout()
+        }
     )
 }
 
@@ -39,11 +51,24 @@ private fun HomeScreenContent(
     uiState: HomeUiState,
     onNavigateToPollList: () -> Unit,
     onNavigateToCreatePoll: () -> Unit,
-    onNavigateToPollDetails: (Int) -> Unit
+    onNavigateToPollDetails: (Int) -> Unit,
+    onNavigateToRemotePosts: () -> Unit,
+    onNavigateToFirestorePolls: () -> Unit,
+    onLogout: () -> Unit
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Polling App") })
+            TopAppBar(
+                title = { Text("Polling App") },
+                actions = {
+                    IconButton(onClick = onLogout) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                            contentDescription = "Logout"
+                        )
+                    }
+                }
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onNavigateToCreatePoll) {
@@ -85,6 +110,22 @@ private fun HomeScreenContent(
                                 label = "Total Votes",
                                 value = uiState.totalVotes.toString()
                             )
+                        }
+                    }
+                    item {
+                        OutlinedButton(
+                            onClick = onNavigateToRemotePosts,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Remote Posts (API)")
+                        }
+                    }
+                    item {
+                        OutlinedButton(
+                            onClick = onNavigateToFirestorePolls,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Cloud Polls (Firestore)")
                         }
                     }
                     item {

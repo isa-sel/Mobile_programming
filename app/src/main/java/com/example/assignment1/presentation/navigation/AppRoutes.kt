@@ -11,4 +11,9 @@ sealed class AppRoutes(val route: String) {
     object PollResults : AppRoutes("poll_results/{pollId}") {
         fun createRoute(pollId: Int) = "poll_results/$pollId"
     }
+    object RemotePosts : AppRoutes("remote_posts")
+
+    object Login : AppRoutes("login")
+    object Register : AppRoutes("register")
+    object FirestorePolls : AppRoutes("firestore_polls")
 }
